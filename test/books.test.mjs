@@ -16,7 +16,7 @@ test("issuing numbers invoices in order and restarts each year", () => {
   const numbers = ["2026-03-02", "2026-03-02", "2026-04-10", "2027-01-04", "2027-01-05"]
     .map((issueDate) => books.issue(draft({ issueDate })).invoice.number);
   assert.deepEqual(numbers, ["CV-2026-0001", "CV-2026-0002", "CV-2026-0003", "CV-2027-0001", "CV-2027-0002"]);
-  assert.deepEqual(books.check(), { invoices: 5, problems: [] });
+  assert.deepEqual(books.check(), { invoices: 5, payments: 0, problems: [] });
   assert.equal(books.get("CV-2026-0002").total, 54_698);
 });
 
