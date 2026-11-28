@@ -13,18 +13,31 @@ function safe(value, what) {
   return value;
 }
 
+// A decimal amount. The dot is the only decimal mark. A comma may only
+// separate thousands, in groups of exactly three digits after a first group
+// that does not start with 0: "1,234.56" and "12,345" are read, while "12,50",
+// "1,2,3", ",5", "1,23.00" and "0,500" are refused rather than guessed at.
+const AMOUNT = /^(-)?([1-9]\d{0,2}(?:,\d{3})+|\d+)(?:\.(\d+))?$/;
+
 /**
  * Parse a decimal string such as "1,234.50" or "-12.3" into minor units.
- * Integers are taken as minor units already. Throws on anything ambiguous.
+ * Integers are taken as minor units already. A comma is read only as a
+ * thousands separator in groups of three; any other comma is refused, so
+ * "12,50" is an error and never 1,250.00.
  */
 export function toMinor(value, currency = "USD") {
   if (Number.isInteger(value)) return safe(value, `amount ${value}`);
   if (typeof value !== "string") throw new TypeError(`amount must be an integer of minor units or a decimal string, got ${typeof value}`);
   const decimals = decimalsFor(currency);
-  const text = value.trim().replace(/,/g, "");
-  const match = /^(-)?(\d+)(?:\.(\d+))?$/.exec(text);
-  if (!match) throw new RangeError(`not an amount: "${value}"`);
-  const [, sign, whole, fraction = ""] = match;
+  const match = AMOUNT.exec(value.trim());
+  if (!match) {
+    const hint = value.includes(",")
+      ? ": a comma only separates thousands, in groups of three digits (1,234.56), and decimals take a dot (12.50)"
+      : "";
+    throw new RangeError(`not an amount: "${value}"${hint}`);
+  }
+  const [, sign, grouped, fraction = ""] = match;
+  const whole = grouped.replace(/,/g, "");
   if (fraction.length > decimals) throw new RangeError(`"${value}" has more than ${decimals} decimals for ${currency}`);
   const minor = BigInt(whole) * 10n ** BigInt(decimals) + BigInt(fraction.padEnd(decimals, "0") || "0");
   return safe(Number(sign ? -minor : minor), `"${value}"`);

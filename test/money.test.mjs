@@ -22,6 +22,23 @@ test("ambiguous or inexact amounts are refused, never rounded", () => {
   assert.throws(() => toMinor(2 ** 53), /exact integer range/);
 });
 
+test("a comma is read only as a thousands separator in groups of three", () => {
+  assert.equal(toMinor("1,234.56"), 123_456);
+  assert.equal(toMinor("12,345"), 1_234_500);
+  assert.equal(toMinor("-1,234.50"), -123_450);
+  assert.equal(toMinor("1,234,567.89"), 123_456_789);
+  assert.equal(toMinor("100,000", "JPY"), 100_000);
+});
+
+test("a comma used any other way is refused, never stripped", () => {
+  // "12,50" once became 1,250.00: a decimal comma must be an error, not a hundredfold amount.
+  for (const text of ["12,50", "6,34", "22,90", "1,2,3", ",5", "1,23.00", "0,500", "1,234,56", "1234,567", "1,,234", "1,234,"]) {
+    assert.throws(() => toMinor(text), (error) => error instanceof RangeError
+      && error.message.startsWith(`not an amount: "${text}"`)
+      && /a comma only separates thousands, in groups of three digits/.test(error.message), text);
+  }
+});
+
 test("divideRounded rounds half away from zero, in both directions", () => {
   assert.equal(divideRounded(5n, 2n), 3n);
   assert.equal(divideRounded(-5n, 2n), -3n);

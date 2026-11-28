@@ -55,7 +55,12 @@ function computeLine(line, currency, where) {
   if (!line || typeof line !== "object") throw new InvoiceError(`${where}: must be an object`);
   if (typeof line.description !== "string" || line.description.trim() === "") throw new InvoiceError(`${where}: a description is required`);
   const milli = quantityToMilli(line.quantity ?? "1");
-  const unitPrice = toMinor(line.unitPrice, currency);
+  let unitPrice;
+  try {
+    unitPrice = toMinor(line.unitPrice, currency);
+  } catch (error) {
+    throw new InvoiceError(`${where}: unitPrice ${error.message}`);
+  }
   if (unitPrice < 0) throw new InvoiceError(`${where}: unitPrice cannot be negative`);
   const gross = toSafeNumber(divideRounded(BigInt(unitPrice) * BigInt(milli), 1000n), `${where} amount`);
   const discountPpm = rateToPpm(line.discount);

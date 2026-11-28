@@ -123,3 +123,16 @@ test("property: totals always agree with their lines, and tax is within half a u
     for (const line of invoice.lines) assert.ok(Number.isSafeInteger(line.net) && line.net >= 0);
   });
 });
+
+test("a decimal comma in a unit price or a payment is refused with its place named", () => {
+  const line = { description: "Packing tape, 48 mm", quantity: "34", unitPrice: "22,90", taxRate: "7.5" };
+  assert.throws(() => createInvoice({ ...base, number: "CV-2026-0001", lines: [line] }),
+    (error) => error instanceof InvoiceError && /^line 1: unitPrice not an amount: "22,90"/.test(error.message));
+  const invoice = createInvoice({ ...base, number: "CV-2026-0001" });
+  assert.throws(() => recordPayment(invoice, { date: "2026-03-01", amount: "6,34" }), /not an amount: "6,34"/);
+  assert.throws(() => createInvoice({ ...base, number: "CV-2026-0001", payments: [{ date: "2026-03-01", amount: "6,34" }] }),
+    /payment 1: not an amount: "6,34"/);
+  const large = createInvoice({ ...base, number: "CV-2026-0002", lines: [{ ...line, quantity: "1", unitPrice: "1,250.00" }] });
+  assert.equal(large.lines[0].unitPrice, 125_000);
+  assert.equal(recordPayment(large, { date: "2026-03-01", amount: "1,000.00" }).payments[0].amount, 100_000);
+});

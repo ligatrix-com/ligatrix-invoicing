@@ -123,3 +123,11 @@ test("a lock file that was never written is broken once it is old", () => {
   const books = openBooks(dir, { pattern: PATTERN, lock: { timeoutMs: 1_000, staleMs: 50 } });
   assert.equal(books.issue(draft()).invoice.number, "CV-2026-0001");
 });
+
+test("a payment written with a decimal comma is refused and records nothing", () => {
+  const books = openBooks(tempDir(), { pattern: PATTERN });
+  books.issue(draft());
+  assert.throws(() => books.pay("CV-2026-0001", { date: "2026-03-20", amount: "6,34", reference: "x1" }), /not an amount: "6,34"/);
+  assert.equal(books.get("CV-2026-0001").payments.length, 0);
+  assert.equal(books.pay("CV-2026-0001", { date: "2026-03-20", amount: "6.34", reference: "x1" }).payment.amount, 634);
+});
