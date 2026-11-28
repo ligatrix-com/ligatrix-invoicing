@@ -13,8 +13,16 @@ const BIN = fileURLToPath(new URL("../bin/invoice.mjs", import.meta.url));
 function cli(cwd, ...argv) {
   let out = "";
   let err = "";
-  const code = run(argv, { cwd, env: {}, stdout: { write: (s) => { out += s; } }, stderr: { write: (s) => { err += s; } } });
+  // write returns true, as process.stdout.write does, so a handler that returns it is caught here.
+  const code = run(argv, { cwd, env: {}, stdout: { write: (s) => { out += s; return true; } }, stderr: { write: (s) => { err += s; return true; } } });
   return { code, out, err };
+}
+
+/** Run a command that must succeed: exit 0 exactly, not merely something falsy or truthy. */
+function ok(cwd, ...argv) {
+  const result = cli(cwd, ...argv);
+  assert.equal(result.code, 0, `invoice ${argv.join(" ")}: ${result.err}`);
+  return result;
 }
 
 function setup() {
@@ -39,15 +47,15 @@ test("issue numbers the drafts, and issuing the same orders again changes nothin
 
 test("pay, remind, list, aging and journal work on the same books", () => {
   const cwd = setup();
-  cli(cwd, "issue", "drafts.json", "--pattern", "CV-{YYYY}-{seq:4}");
-  assert.equal(cli(cwd, "pay", "CV-2026-0001", "--amount", "546.98", "--date", "2026-03-30", "--reference", "ACH 1").out,
+  ok(cwd, "issue", "drafts.json", "--pattern", "CV-{YYYY}-{seq:4}");
+  assert.equal(ok(cwd, "pay", "CV-2026-0001", "--amount", "546.98", "--date", "2026-03-30", "--reference", "ACH 1").out,
     "paid 546.98 USD on CV-2026-0001: paid, balance 0.00 USD\n");
-  const reminders = cli(cwd, "remind", "--on", "2026-04-04");
+  const reminders = ok(cwd, "remind", "--on", "2026-04-04");
   assert.match(reminders.out, /^due\s+CV-2026-0002\s+\(no email\)\s+Invoice CV-2026-0002 is due today: 546\.98 USD$/m);
-  assert.equal(cli(cwd, "remind", "--on", "2026-04-04").out, "no reminders due on 2026-04-04\n");
-  assert.match(cli(cwd, "list", "--as-of", "2026-04-10").out, /CV-2026-0002\s+2026-03-05\s+School account 09 \(demo\)\s+546\.98\s+546\.98\s+overdue/);
-  assert.match(cli(cwd, "aging", "--as-of", "2026-04-10").out, /School account 09 \(demo\)\s+0\.00\s+546\.98/);
-  const journal = cli(cwd, "journal", "--out", "journal.jsonl");
+  assert.equal(ok(cwd, "remind", "--on", "2026-04-04").out, "no reminders due on 2026-04-04\n");
+  assert.match(ok(cwd, "list", "--as-of", "2026-04-10").out, /CV-2026-0002\s+2026-03-05\s+School account 09 \(demo\)\s+546\.98\s+546\.98\s+overdue/);
+  assert.match(ok(cwd, "aging", "--as-of", "2026-04-10").out, /School account 09 \(demo\)\s+0\.00\s+546\.98/);
+  const journal = ok(cwd, "journal", "--out", "journal.jsonl");
   assert.equal(journal.out, "wrote 3 journal entries to journal.jsonl, every one balanced (1,640.94 debited and credited)\n");
   const entries = readFileSync(join(cwd, "journal.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
   assert.deepEqual(entries.map((e) => e.externalId), ["invoicing:CV-2026-0001", "invoicing:CV-2026-0002", "invoicing:CV-2026-0001.P1"]);
@@ -56,12 +64,12 @@ test("pay, remind, list, aging and journal work on the same books", () => {
 
 test("show prints the invoice and writes the PDF and HTML", () => {
   const cwd = setup();
-  cli(cwd, "issue", "drafts.json");
-  assert.match(cli(cwd, "show", "INV-2026-0001").out, /^INVOICE INV-2026-0001\n/);
-  assert.equal(cli(cwd, "show", "INV-2026-0001", "--pdf", "a.pdf", "--html", "a.html").out, "wrote a.pdf and a.html\n");
+  ok(cwd, "issue", "drafts.json");
+  assert.match(ok(cwd, "show", "INV-2026-0001").out, /^INVOICE INV-2026-0001\n/);
+  assert.equal(ok(cwd, "show", "INV-2026-0001", "--pdf", "a.pdf", "--html", "a.html").out, "wrote a.pdf and a.html\n");
   assert.ok(readFileSync(join(cwd, "a.pdf"), "latin1").startsWith("%PDF-1.4"));
   assert.ok(existsSync(join(cwd, "a.html")));
-  assert.equal(JSON.parse(cli(cwd, "show", "INV-2026-0002", "--json").out).total, 54_698);
+  assert.equal(JSON.parse(ok(cwd, "show", "INV-2026-0002", "--json").out).total, 54_698);
 });
 
 test("problems exit 1 and say what is wrong; wrong usage exits 2", () => {
@@ -106,6 +114,11 @@ test("the installed command runs as a real process", () => {
   const issued = spawnSync(process.execPath, [BIN, "issue", "drafts.json"], { cwd, env, encoding: "utf8" });
   assert.equal(issued.status, 0, issued.stderr);
   assert.ok(existsSync(join(cwd, "ledger-books", "invoices.jsonl")), "INVOICING_BOOKS picks the folder");
+  for (const args of [["show", "INV-2026-0001", "--pdf", "one.pdf"], ["remind", "--on", "2026-01-01"], ["list"], ["aging", "--as-of", "2026-06-30"],
+    ["journal", "--out", "entries.jsonl"], ["pay", "INV-2026-0001", "--amount", "10.00", "--date", "2026-03-10"], ["check"]]) {
+    const done = spawnSync(process.execPath, [BIN, ...args], { cwd, env, encoding: "utf8" });
+    assert.equal(done.status, 0, `invoice ${args.join(" ")}: ${done.stderr}`);
+  }
   const bad = spawnSync(process.execPath, [BIN, "show", "nope"], { cwd, env, encoding: "utf8" });
   assert.equal(bad.status, 1);
 });

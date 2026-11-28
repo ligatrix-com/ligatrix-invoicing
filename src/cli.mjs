@@ -211,7 +211,8 @@ export function run(argv, { stdout = process.stdout, stderr = process.stderr, cw
   };
   try {
     const books = openBooks(resolve(cwd, args.books ?? env.INVOICING_BOOKS ?? "books"), args.pattern ? { pattern: args.pattern } : {});
-    return handler(args, books, out) ?? 0;
+    const code = handler(args, books, out);
+    return Number.isInteger(code) ? code : 0;
   } catch (error) {
     if (error instanceof UsageError) {
       stderr.write(`${error.message}\n`);
