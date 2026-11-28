@@ -17,6 +17,17 @@
   "engines": {
     "node": ">=20"
   },
+  "bin": {
+    "invoice": "bin/invoice.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.mjs"
+    }
+  },
+  "types": "./src/index.d.ts",
+  "files": ["bin", "src", "schemas", "examples", "README.md", "LICENSE", "CHANGELOG.md"],
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "lint": "node scripts/lint.mjs"

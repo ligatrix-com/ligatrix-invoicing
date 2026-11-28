@@ -70,7 +70,23 @@ test("writes leave no temporary files behind", () => {
   const dir = tempDir();
   const books = openBooks(dir, { pattern: PATTERN });
   for (let i = 0; i < 5; i += 1) books.issue(draft());
-  assert.deepEqual(readdirSync(dir).sort(), ["invoices.jsonl"]);
+  assert.deepEqual(readdirSync(dir).sort(), ["books.json", "invoices.jsonl"]);
+});
+
+test("the numbering pattern is fixed by the first invoice", () => {
+  const dir = tempDir();
+  openBooks(dir, { pattern: PATTERN }).issue(draft());
+  assert.equal(openBooks(dir).pattern, PATTERN, "reopened without a pattern, the books keep theirs");
+  assert.equal(openBooks(dir).issue(draft()).invoice.number, "CV-2026-0002");
+  assert.throws(() => openBooks(dir, { pattern: "INV-{seq}" }), /these books number invoices as CV-\{YYYY\}-\{seq:4\}/);
+  const late = openBooks(tempDir(), { pattern: "INV-{seq}" });
+  assert.equal(late.pattern, "INV-{seq}");
+  assert.equal(openBooks(tempDir()).pattern, "INV-{YYYY}-{seq:4}");
+  const shared = tempDir();
+  const first = openBooks(shared, { pattern: PATTERN });
+  const second = openBooks(shared, { pattern: "INV-{seq}" });
+  first.issue(draft());
+  assert.throws(() => second.issue(draft()), /would start a second series/, "checked again inside the lock");
 });
 
 test("a lock held by a live process makes a writer wait, then give up and say who holds it", () => {

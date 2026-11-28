@@ -1,5 +1,6 @@
 // The books: a folder of plain JSON-lines files that holds every issued invoice.
 //
+//   books.json       the numbering pattern, fixed when the first invoice is issued
 //   invoices.jsonl   the register: one line per issued invoice, in number order
 //   payments.jsonl   every payment received, against an invoice number
 //   reminders.jsonl  every reminder sent, so none is sent twice
@@ -10,7 +11,7 @@
 // invoice does: a crash before the write uses no number, and two processes can
 // never be handed the same one.
 
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInvoice, invoiceInput } from "./invoice.mjs";
 import { remindersDue, DEFAULT_SCHEDULE } from "./collections.mjs";
@@ -24,21 +25,42 @@ import { InvoiceError } from "./errors.mjs";
 
 export const DEFAULT_PATTERN = "INV-{YYYY}-{seq:4}";
 
+function storedPattern(file) {
+  if (!existsSync(file)) return null;
+  try {
+    return checkPattern(JSON.parse(readFileSync(file, "utf8")).pattern);
+  } catch (error) {
+    throw new InvoiceError(`${file}: ${error.message}`);
+  }
+}
+
 /**
- * Open (and create if needed) the books in `dir`.
+ * Open the books in `dir`; the folder is created by the first write. The numbering pattern is fixed
+ * by the first invoice issued; asking for a different one later is refused, as
+ * it would quietly start a second series.
  * @param {string} dir
  * @param {{ pattern?: string, lock?: { timeoutMs?: number, staleMs?: number } }} [options]
  */
-export function openBooks(dir, { pattern = DEFAULT_PATTERN, lock = {} } = {}) {
-  checkPattern(pattern);
-  mkdirSync(dir, { recursive: true });
+export function openBooks(dir, { pattern, lock = {} } = {}) {
+  if (pattern !== undefined) checkPattern(pattern);
   const files = {
+    settings: join(dir, "books.json"),
     lock: join(dir, ".lock"),
     invoices: join(dir, "invoices.jsonl"),
     payments: join(dir, "payments.jsonl"),
     reminders: join(dir, "reminders.jsonl"),
   };
-  const locked = (fn) => withLock(files.lock, fn, lock);
+  const locked = (fn) => {
+    mkdirSync(dir, { recursive: true });
+    return withLock(files.lock, fn, lock);
+  };
+  const settled = (found) => {
+    if (found && pattern && found !== pattern) {
+      throw new InvoiceError(`these books number invoices as ${found}; issuing as ${pattern} would start a second series`);
+    }
+    return found ?? pattern ?? DEFAULT_PATTERN;
+  };
+  let active = settled(storedPattern(files.settings));
 
   const register = () => readLines(files.invoices);
 
@@ -56,7 +78,9 @@ export function openBooks(dir, { pattern = DEFAULT_PATTERN, lock = {} } = {}) {
 
   return {
     dir,
-    pattern,
+    get pattern() {
+      return active;
+    },
 
     /**
      * Give a draft the next number in its series and write it to the register.
@@ -69,8 +93,11 @@ export function openBooks(dir, { pattern = DEFAULT_PATTERN, lock = {} } = {}) {
         const records = register();
         if (preview.reference) {
           const existing = records.find((r) => r.reference === preview.reference);
-          if (existing) return { invoice: rebuild(existing), duplicate: true };
+          if (existing) return { invoice: rebuild(existing, readLines(files.payments)), duplicate: true };
         }
+        active = settled(storedPattern(files.settings));
+        if (!existsSync(files.settings)) writeFileAtomic(files.settings, `${JSON.stringify({ format: "ligatrix-invoicing/1", pattern: active }, null, 2)}\n`);
+        const pattern = active;
         const prefix = prefixFor(pattern, preview.issueDate);
         const series = records.filter((r) => r.prefix === prefix);
         const problems = auditSequence(series);
