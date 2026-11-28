@@ -7,7 +7,7 @@
 // so CI runs it on every push. `npm run example -- --out <dir>` keeps the books
 // and the journal in <dir>, ready to import into ligatrix-ledger.
 
-import { cp, mkdtemp, rm, readFile } from "node:fs/promises";
+import { copyFile, mkdtemp, rm, readFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -44,7 +44,7 @@ function race(dir, workers, each) {
 }
 
 try {
-  await cp(drafts, join(work, "drafts-2026-09.json"));
+  await copyFile(drafts, join(work, "drafts-2026-09.json"));
 
   const issued = invoice("issue", "drafts-2026-09.json", "--pattern", "CV-{YYYY}-{seq:4}");
   expect((issued.match(/^issued /gm) ?? []).length === 6, "six invoices should be issued");
