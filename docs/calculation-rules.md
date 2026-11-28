@@ -4,6 +4,14 @@ All amounts are integers in the currency's minor unit (cents for USD, whole yen 
 can be recomputed is stored: an invoice's totals are always drawn again from its lines, so a total can never disagree
 with the lines it came from.
 
+## How an amount is read
+
+An amount is an integer of minor units, or a decimal string with a dot as the decimal mark and no more decimals than the
+currency has. A comma is read only as a thousands separator, in groups of exactly three digits after a first group that
+does not start with 0: `"1,234.56"`, `"12,345"` and `"1,234,567.89"` are read, while `"12,50"`, `"1,2,3"`, `",5"`,
+`"1,23.00"` and `"0,500"` are refused. A decimal comma is never guessed at, because reading `"12,50"` as 1,250.00 bills a
+hundred times the amount.
+
 ## One rounding rule
 
 Every division in the library goes through one function, `divideRounded`, which works on `BigInt` and rounds half away
