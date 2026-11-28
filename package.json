@@ -1,0 +1,24 @@
+{
+  "name": "@ligatrix/invoicing",
+  "version": "0.1.0",
+  "description": "Invoices with gap-free numbering, tax, PDFs and reminders, posted straight to the ledger.",
+  "keywords": ["invoicing", "invoice", "billing", "accounts-receivable", "pdf", "dunning", "double-entry"],
+  "type": "module",
+  "license": "MIT",
+  "author": "Ligatrix LLC <info@ligatrix.com>",
+  "homepage": "https://github.com/ligatrix-com/ligatrix-invoicing#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ligatrix-com/ligatrix-invoicing.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ligatrix-com/ligatrix-invoicing/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "lint": "node scripts/lint.mjs"
+  }
+}
