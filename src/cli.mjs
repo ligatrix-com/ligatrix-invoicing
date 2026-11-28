@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { openBooks } from "./books.mjs";
-import { statusOn } from "./invoice.mjs";
+import { createInvoice, statusOn } from "./invoice.mjs";
 import { aging, BUCKETS } from "./collections.mjs";
 import { toHtml, toText, toPdf } from "./render.mjs";
 import { toJsonLines } from "./journal.mjs";
@@ -94,7 +94,17 @@ const COMMANDS = {
   issue(args, books, out) {
     const [file] = args._;
     if (!file) throw new UsageError("issue needs a drafts file");
-    const results = readDrafts(resolve(args.cwd, file)).map((d) => books.issue(d));
+    const drafts = readDrafts(resolve(args.cwd, file));
+    // Every draft is checked before any is issued, so one bad draft uses no number and issues nothing.
+    drafts.forEach((d, i) => {
+      try {
+        createInvoice({ ...d, number: null });
+      } catch (error) {
+        if (!(error instanceof InvoiceError) && !(error instanceof RangeError)) throw error;
+        throw new InvoiceError(`${file}, draft ${i + 1}: ${error.message}; nothing was issued`);
+      }
+    });
+    const results = drafts.map((d) => books.issue(d));
     if (args.json) return out.json(results.map((r) => ({ number: r.invoice.number, duplicate: r.duplicate, total: r.invoice.total })));
     out.line(table(results.map(({ invoice, duplicate }) => [duplicate ? "already" : "issued", invoice.number, invoice.customer.name,
       amount(invoice, invoice.total), `due ${invoice.dueDate}`]), [3]));

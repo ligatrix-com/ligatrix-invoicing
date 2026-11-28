@@ -122,3 +122,39 @@ test("the installed command runs as a real process", () => {
   const bad = spawnSync(process.execPath, [BIN, "show", "nope"], { cwd, env, encoding: "utf8" });
   assert.equal(bad.status, 1);
 });
+
+test("pay with a decimal comma exits 1, names the rule and records nothing", () => {
+  const cwd = setup();
+  ok(cwd, "issue", "drafts.json", "--pattern", "CV-{YYYY}-{seq:4}");
+  const bad = cli(cwd, "pay", "CV-2026-0001", "--amount", "6,34", "--date", "2026-03-20", "--reference", "x1");
+  assert.equal(bad.code, 1);
+  assert.equal(bad.out, "");
+  assert.match(bad.err, /^not an amount: "6,34": a comma only separates thousands/);
+  assert.equal(ok(cwd, "check").out, "2 invoices and 0 payments, numbering complete with no gaps or duplicates\n");
+  assert.equal(ok(cwd, "pay", "CV-2026-0001", "--amount", "6.34", "--date", "2026-03-20", "--reference", "x1").out,
+    "paid 6.34 USD on CV-2026-0001: partially-paid, balance 540.64 USD\n");
+});
+
+test("issue refuses a draft priced with a decimal comma and issues none of the file", () => {
+  const cwd = tempDir("invoicing-cli-");
+  const good = { ...draft({ reference: "SO-1" }), seller: undefined };
+  const bad = { ...draft({ reference: "SO-2" }), seller: undefined, lines: [{ description: "Packing tape, 48 mm", quantity: "34", unitPrice: "22,90" }] };
+  writeFileSync(join(cwd, "drafts.json"), JSON.stringify({ seller: SELLER, drafts: [good, bad] }));
+  const result = cli(cwd, "issue", "drafts.json");
+  assert.equal(result.code, 1);
+  assert.match(result.err, /^drafts\.json, draft 2: line 1: unitPrice not an amount: "22,90".*; nothing was issued$/m);
+  assert.equal(cli(cwd, "list").out, "no invoices yet\n");
+});
+
+test("the real process refuses a decimal comma with exit 1", () => {
+  const cwd = setup();
+  const env = { ...process.env, INVOICING_BOOKS: join(cwd, "books") };
+  assert.equal(spawnSync(process.execPath, [BIN, "issue", "drafts.json"], { cwd, env, encoding: "utf8" }).status, 0);
+  const paid = spawnSync(process.execPath, [BIN, "pay", "INV-2026-0001", "--amount", "6,34", "--date", "2026-03-20"], { cwd, env, encoding: "utf8" });
+  assert.equal(paid.status, 1);
+  assert.equal(paid.stdout, "");
+  assert.match(paid.stderr, /not an amount: "6,34"/);
+  const thousands = spawnSync(process.execPath, [BIN, "pay", "INV-2026-0001", "--amount", "1,000.00", "--date", "2026-03-20"], { cwd, env, encoding: "utf8" });
+  assert.equal(thousands.status, 1, "1,000.00 parses, and is then refused only for exceeding the balance");
+  assert.match(thousands.stderr, /a payment of 100000 on INV-2026-0001 exceeds the balance due of 54698/);
+});
