@@ -1,0 +1,100 @@
+{
+  "about": "Hand-computed cases. Every expected figure was worked out on paper from the rules in docs/calculation-rules.md, not taken from the code.",
+  "cases": [
+    {
+      "name": "half a cent of tax rounds up",
+      "why": "10.00 at 8.25% is 82.5 cents exactly; half away from zero gives 83.",
+      "lines": [{ "description": "Pallet wrap", "quantity": "1", "unitPrice": "10.00", "taxRate": "8.25" }],
+      "expect": { "subtotal": 1000, "taxes": [["8.25", 1000, 83]], "total": 1083 }
+    },
+    {
+      "name": "just under half a cent rounds down",
+      "why": "10.00 at 8.2499% is 82.499 cents, so 82.",
+      "lines": [{ "description": "Pallet wrap", "quantity": "1", "unitPrice": "10.00", "taxRate": "8.2499" }],
+      "expect": { "subtotal": 1000, "taxes": [["8.2499", 1000, 82]], "total": 1082 }
+    },
+    {
+      "name": "tax is rounded once per rate, not per line",
+      "why": "Three lines of 0.05 at 10%: the 0.15 base carries 1.5 cents, so 2. Rounding each line would give 3.",
+      "lines": [
+        { "description": "Label sample A", "unitPrice": "0.05", "taxRate": "10" },
+        { "description": "Label sample B", "unitPrice": "0.05", "taxRate": "10" },
+        { "description": "Label sample C", "unitPrice": "0.05", "taxRate": "10" }
+      ],
+      "expect": { "subtotal": 15, "taxes": [["10", 15, 2]], "total": 17 }
+    },
+    {
+      "name": "two rates and an exempt line on one invoice",
+      "why": "7.25% on 59.97 + 29.75 = 89.72 gives 6.5047, so 6.50; 8% on 8.91 gives 0.7128, so 0.71; the exempt 25.00 carries none.",
+      "lines": [
+        { "description": "Stretch film, 18 in", "quantity": "3", "unitPrice": "19.99", "taxRate": "7.25" },
+        { "description": "Packing tape, 48 mm", "quantity": "7", "unitPrice": "4.25", "taxRate": "7.25" },
+        { "description": "Freight, exempt", "quantity": "2", "unitPrice": "12.50" },
+        { "description": "Nitrile gloves", "quantity": "9", "unitPrice": "0.99", "taxRate": "8" }
+      ],
+      "expect": { "subtotal": 12363, "taxes": [["7.25", 8972, 650], ["8", 891, 71]], "total": 13084 }
+    },
+    {
+      "name": "a fractional quantity rounds the line to the cent",
+      "why": "2.335 x 3.99 is 9.31665, so the line is 9.32.",
+      "lines": [{ "description": "Bulk twine, by the kilo", "quantity": "2.335", "unitPrice": "3.99" }],
+      "expect": { "subtotal": 932, "taxes": [], "total": 932 }
+    },
+    {
+      "name": "a fractional quantity landing on half a cent rounds up",
+      "why": "0.5 x 0.03 is 1.5 cents, so 2.",
+      "lines": [{ "description": "Sample cut", "quantity": "0.5", "unitPrice": "0.03" }],
+      "expect": { "subtotal": 2, "taxes": [], "total": 2 }
+    },
+    {
+      "name": "the discount is rounded first, and tax is on the net",
+      "why": "3 x 99.99 = 299.97; 12.5% off is 37.49625, so 37.50; the net 262.47 at 8% is 20.9976, so 21.00.",
+      "lines": [{ "description": "Folding crates", "quantity": "3", "unitPrice": "99.99", "discount": "12.5", "taxRate": "8" }],
+      "expect": { "subtotal": 26247, "taxes": [["8", 26247, 2100]], "total": 28347 }
+    },
+    {
+      "name": "the same rate written two ways is one rate",
+      "why": "\"8\" and \"8.00\" are the same 8%, so the 12.50 base is taxed once: 1.00.",
+      "lines": [
+        { "description": "Bin, stackable", "unitPrice": "6.25", "taxRate": "8" },
+        { "description": "Bin, stackable, lid", "unitPrice": "6.25", "taxRate": "8.00" }
+      ],
+      "expect": { "subtotal": 1250, "taxes": [["8", 1250, 100]], "total": 1350 }
+    },
+    {
+      "name": "a rate with four decimals",
+      "why": "100.00 at 8.8751% is 887.51 cents, so 888.",
+      "lines": [{ "description": "Pallets, mixed", "unitPrice": "100.00", "taxRate": "8.8751" }],
+      "expect": { "subtotal": 10000, "taxes": [["8.8751", 10000, 888]], "total": 10888 }
+    },
+    {
+      "name": "yen have no minor unit",
+      "why": "3 x 1980 at 10% is 594; 7 x 333 = 2331 at 8% is 186.48, so 186.",
+      "currency": "JPY",
+      "lines": [
+        { "description": "Shipping cartons", "quantity": "3", "unitPrice": "1980", "taxRate": "10" },
+        { "description": "Corner guards", "quantity": "7", "unitPrice": "333", "taxRate": "8" }
+      ],
+      "expect": { "subtotal": 8271, "taxes": [["10", 5940, 594], ["8", 2331, 186]], "total": 9051 }
+    },
+    {
+      "name": "three-decimal currencies keep their third decimal",
+      "why": "2 x 1.255 KWD = 2.510; 5% is 0.1255, so 0.126.",
+      "currency": "KWD",
+      "lines": [{ "description": "Strapping kit", "quantity": "2", "unitPrice": "1.255", "taxRate": "5" }],
+      "expect": { "subtotal": 2510, "taxes": [["5", 2510, 126]], "total": 2636 }
+    },
+    {
+      "name": "a very large invoice stays exact to the cent",
+      "why": "1000 x 999,999.99 = 999,999,990.00; 8.875% is 88,749,999.1125, so 88,749,999.11.",
+      "lines": [{ "description": "Warehouse fit-out", "quantity": "1000", "unitPrice": "999999.99", "taxRate": "8.875" }],
+      "expect": { "subtotal": 99999999000, "taxes": [["8.875", 99999999000, 8874999911]], "total": 108874998911 }
+    },
+    {
+      "name": "a line beyond the exact integer range is refused, never approximated",
+      "why": "100,000 x 999,999,999,999.99 is about 10^19 cents, past 2^53; the invoice is refused rather than rounded by a float.",
+      "lines": [{ "description": "Too large", "quantity": "100000", "unitPrice": "999999999999.99" }],
+      "expectError": "outside the exact integer range"
+    }
+  ]
+}
