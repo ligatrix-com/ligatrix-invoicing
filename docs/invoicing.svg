@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Invoices issued, collected, reminded and posted to the ledger</title>
+  <desc id="desc">Left: what ligatrix-invoicing does, from numbering to the journal entries. Right: the output of npm run example, Corvane Supply Co.'s September invoices taken from issue to the ledger.</desc>
+  <style>
+    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+    .h { font-size: 15px; font-weight: 600; fill: #0a2540; letter-spacing: .2px; }
+    .key { font-size: 15px; fill: #533afd; font-weight: 600; }
+    .what { font-size: 14px; fill: #0a2540; }
+    .note { font-size: 13px; fill: #50617a; }
+    .t { font-size: 12px; fill: #c9d6ea; }
+    .p { fill: #7f8fa8; }
+    .ok { fill: #4ade80; }
+    .warn { fill: #fbbf24; }
+    .dim { fill: #7f8fa8; }
+    .w { fill: #ffffff; font-weight: 600; }
+  </style>
+  <rect width="1200" height="700" fill="#f6f9fc"/>
+
+  <!-- what it does -->
+  <rect x="32" y="32" width="404" height="636" rx="12" fill="#ffffff" stroke="#e3e8ee"/>
+  <text x="60" y="72" class="sans h">From the order to the ledger</text>
+  <text x="60" y="94" class="sans note">One folder of books, no dependencies.</text>
+  <line x1="60" y1="114" x2="408" y2="114" stroke="#e3e8ee"/>
+
+  <g class="mono key">
+    <text x="60" y="150">issue</text>
+    <text x="60" y="222">tax</text>
+    <text x="60" y="294">show</text>
+    <text x="60" y="366">remind</text>
+    <text x="60" y="438">pay</text>
+    <text x="60" y="510">journal</text>
+    <text x="60" y="582">check</text>
+  </g>
+  <g class="sans">
+    <text x="150" y="150" class="what">Gap-free numbers</text>
+    <text x="150" y="172" class="note">one locked register, safe for many</text>
+    <text x="150" y="190" class="note">processes at once</text>
+    <text x="150" y="222" class="what">Exact to the cent</text>
+    <text x="150" y="244" class="note">whole cents, tax once per rate</text>
+    <text x="150" y="262" class="note">on the summed lines</text>
+    <text x="150" y="294" class="what">A PDF, HTML or plain text</text>
+    <text x="150" y="316" class="note">the PDF written byte by byte</text>
+    <text x="150" y="366" class="what">Reminders on a schedule</text>
+    <text x="150" y="388" class="note">3 days before, on the day, then 7,</text>
+    <text x="150" y="406" class="note">21 and 45 days late; each sent once</text>
+    <text x="150" y="438" class="what">Payments, partial or full</text>
+    <text x="150" y="460" class="note">a payment over the balance is refused</text>
+    <text x="150" y="510" class="what">Posted to the ledger</text>
+    <text x="150" y="532" class="note">every invoice and payment as a</text>
+    <text x="150" y="550" class="note">balanced journal entry</text>
+    <text x="150" y="582" class="what">The register audited</text>
+    <text x="150" y="604" class="note">any gap or duplicate is named</text>
+  </g>
+
+  <!-- the example -->
+  <rect x="468" y="32" width="700" height="636" rx="12" fill="#0a2540"/>
+  <circle cx="496" cy="58" r="5" fill="#3c5172"/>
+  <circle cx="514" cy="58" r="5" fill="#3c5172"/>
+  <circle cx="532" cy="58" r="5" fill="#3c5172"/>
+  <g class="mono t">
+    <text x="496" y="98"><tspan class="p">$ </tspan><tspan class="w">invoice issue</tspan> drafts-2026-09.json --pattern CV-{YYYY}-{seq:4}</text>
+    <text x="496" y="118"><tspan class="ok">issued</tspan>&#160;&#160;CV-2026-0001&#160;&#160;Print account 12 (demo)&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;218.93 USD&#160;&#160;due 2026-10-02</text>
+    <text x="496" y="138"><tspan class="ok">issued</tspan>&#160;&#160;CV-2026-0002&#160;&#160;School account 09 (demo)&#160;&#160;&#160;&#160;&#160;&#160;1,029.60 USD&#160;&#160;due 2026-10-04</text>
+    <text x="496" y="158"><tspan class="ok">issued</tspan>&#160;&#160;CV-2026-0003&#160;&#160;Clinic account 11 (demo)&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;634.78 USD&#160;&#160;due 2026-10-07</text>
+    <text x="496" y="178"><tspan class="ok">issued</tspan>&#160;&#160;CV-2026-0004&#160;&#160;Grocery account 01 (demo)&#160;&#160;&#160;&#160;&#160;&#160;&#160;795.15 USD&#160;&#160;due 2026-10-15</text>
+    <text x="496" y="198"><tspan class="ok">issued</tspan>&#160;&#160;CV-2026-0005&#160;&#160;Cafe account 07 (demo)&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;268.32 USD&#160;&#160;due 2026-10-07</text>
+    <text x="496" y="218"><tspan class="ok">issued</tspan>&#160;&#160;CV-2026-0006&#160;&#160;Auto parts account 08 (demo)&#160;&#160;&#160;&#160;&#160;45.69 USD&#160;&#160;due 2026-10-23</text>
+
+    <text x="496" y="250"><tspan class="p">$ </tspan><tspan class="w">invoice pay</tspan> CV-2026-0004 --amount 300.00 --date 2026-10-10 --reference "Check 2214"</text>
+    <text x="496" y="270">paid 300.00 USD on CV-2026-0004: partially-paid, balance 495.15 USD</text>
+
+    <text x="496" y="302"><tspan class="p">$ </tspan><tspan class="w">invoice remind</tspan> --on 2026-10-14</text>
+    <text x="496" y="322"><tspan class="warn">overdue</tspan>&#160;&#160;&#160;CV-2026-0003&#160;&#160;payables@clinic11.example</text>
+    <text x="496" y="342">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;Invoice CV-2026-0003 is 7 days past due: 634.78 USD</text>
+    <text x="496" y="362"><tspan class="warn">courtesy</tspan>&#160;&#160;CV-2026-0004&#160;&#160;ap@grocery01.example</text>
+    <text x="496" y="382">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;Invoice CV-2026-0004 is due on 2026-10-15</text>
+
+    <text x="496" y="414"><tspan class="p">$ </tspan><tspan class="w">invoice check</tspan></text>
+    <text x="496" y="434">6 invoices and 4 payments, numbering complete with no gaps or duplicates</text>
+
+    <text x="496" y="466"><tspan class="p">$ </tspan><tspan class="w">invoice journal</tspan> --out corvane-2026-09.jsonl</text>
+    <text x="496" y="486">wrote 10 journal entries to corvane-2026-09.jsonl, every one balanced</text>
+    <text x="496" y="506">(4,848.25 debited and credited)</text>
+
+    <text x="496" y="538" class="dim"># Eight processes now issue 25 invoices each into new books, all at once.</text>
+    <text x="496" y="558">200 invoices numbered CV-2026-0001 to CV-2026-0200: <tspan class="ok">no gap, no duplicate.</tspan></text>
+
+    <text x="496" y="598"><tspan class="ok">Every step did what it should.</tspan></text>
+  </g>
+  <text x="496" y="644" class="sans" font-size="13" fill="#7f8fa8">Output of npm run example, shortened and long lines wrapped. CI runs it on every push.</text>
+</svg>
