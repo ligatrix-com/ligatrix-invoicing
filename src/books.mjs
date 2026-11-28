@@ -14,6 +14,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { createInvoice, invoiceInput } from "./invoice.mjs";
 import { remindersDue, DEFAULT_SCHEDULE } from "./collections.mjs";
+import { journalEntries } from "./journal.mjs";
 import { isDate } from "./dates.mjs";
 import { toMinor } from "./money.mjs";
 import { auditSequence, checkPattern, formatNumber, prefixFor } from "./numbering.mjs";
@@ -155,6 +156,11 @@ export function openBooks(dir, { pattern = DEFAULT_PATTERN, lock = {} } = {}) {
     /** Every issued invoice with the payments recorded against it, in register order. */
     invoices() {
       return everything();
+    },
+
+    /** Every invoice and payment as balanced journal entries in the ledger's import format. */
+    journal(options) {
+      return journalEntries(everything(), options);
     },
 
     /** One invoice by its number, with its payments. */
