@@ -12,7 +12,7 @@ export function tempDir(name = "invoicing-") {
 
 export const SELLER = Object.freeze({
   name: "Corvane Supply Co.",
-  address: ["400 Freight Way", "Columbus, OH 43215"],
+  address: ["100 Example Park, Warehouse 2", "Columbus, OH 43215"],
   email: "billing@corvane.example",
 });
 

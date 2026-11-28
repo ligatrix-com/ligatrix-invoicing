@@ -1,0 +1,53 @@
+{
+  "about": "Corvane Supply Co. is a fictional distributor used in this demo. These drafts bill six of the September 2026 orders from the order desk in ligatrix-handover's example. Every name, address, order and tax rate is invented.",
+  "seller": {
+    "name": "Corvane Supply Co.",
+    "address": ["100 Example Park, Warehouse 2", "Columbus, OH 43215"],
+    "email": "billing@corvane.example",
+    "taxId": "00-0000000 (demo)"
+  },
+  "drafts": [
+    {
+      "issueDate": "2026-09-02",
+      "reference": "SO-10034",
+      "customer": { "id": "C-0012", "name": "Print account 12 (demo)", "email": "ap@print12.example", "address": ["Cleveland, OH"] },
+      "lines": [{ "description": "Packing tape, 48 mm", "sku": "TAPE-048", "quantity": "29", "unitPrice": "6.99", "taxRate": "8" }]
+    },
+    {
+      "issueDate": "2026-09-04",
+      "reference": "SO-10025",
+      "customer": { "id": "C-0009", "name": "School account 09 (demo)", "email": "finance@school09.example", "address": ["Toledo, OH"] },
+      "lines": [{ "description": "Stretch wrap, 500 m", "sku": "WRAP-500", "quantity": "33", "unitPrice": "31.20" }],
+      "notes": "Tax exempt: certificate on file (demo)."
+    },
+    {
+      "issueDate": "2026-09-07",
+      "reference": "SO-10030",
+      "customer": { "id": "C-0011", "name": "Clinic account 11 (demo)", "email": "payables@clinic11.example", "address": ["Cincinnati, OH"] },
+      "lines": [
+        { "description": "Pallets, 1200 x 1000", "sku": "PAL-1200", "quantity": "12", "unitPrice": "42.50", "taxRate": "7.8" },
+        { "description": "Scheduled delivery", "quantity": "1", "unitPrice": "85.00" }
+      ]
+    },
+    {
+      "issueDate": "2026-09-15",
+      "reference": "SO-10018",
+      "customer": { "id": "C-0001", "name": "Grocery account 01 (demo)", "email": "ap@grocery01.example", "address": ["Columbus, OH"] },
+      "lines": [{ "description": "Nitrile gloves, case of 1000", "sku": "GLV-NIT", "quantity": "34", "unitPrice": "22.90", "discount": "5", "taxRate": "7.5" }],
+      "notes": "5% volume discount applied."
+    },
+    {
+      "issueDate": "2026-09-22",
+      "terms": "Net 15",
+      "reference": "SO-10047",
+      "customer": { "id": "C-0007", "name": "Cafe account 07 (demo)", "email": "owner@cafe07.example", "address": ["Columbus, OH"] },
+      "lines": [{ "description": "Stretch wrap, 500 m", "sku": "WRAP-500", "quantity": "8", "unitPrice": "31.20", "taxRate": "7.5" }]
+    },
+    {
+      "issueDate": "2026-09-23",
+      "reference": "SO-10045",
+      "customer": { "id": "C-0008", "name": "Auto parts account 08 (demo)", "email": "office@autoparts08.example", "address": ["Dayton, OH"] },
+      "lines": [{ "description": "Pallets, 1200 x 1000", "sku": "PAL-1200", "quantity": "1", "unitPrice": "42.50", "taxRate": "7.5" }]
+    }
+  ]
+}
