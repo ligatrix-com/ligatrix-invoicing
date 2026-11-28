@@ -1,6 +1,6 @@
 {
   "name": "@ligatrix/invoicing",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Invoices with gap-free numbering, tax, PDFs and reminders, posted straight to the ledger.",
   "keywords": [
     "invoicing",

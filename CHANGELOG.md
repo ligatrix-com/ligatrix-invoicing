@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-11-28
+
+### Fixed
+
+- A comma in an amount is read only as a thousands separator, in groups of exactly three digits (`1,234.56`, `12,345`).
+  Every comma used to be stripped, so `invoice pay --amount "6,34"` recorded 634.00 and a draft `unitPrice` of `"22,90"`
+  billed 2,290.00. `"12,50"`, `"1,2,3"`, `",5"`, `"1,23.00"` and `"0,500"` are now refused with the rule in the message,
+  in `toMinor`, on a draft line, on a payment and at the command line (exit 1, nothing recorded).
+
+### Changed
+
+- `invoice issue` checks every draft in the file before it issues any, so one bad draft uses no number and issues
+  nothing. The error names the draft and the line.
+- A draft line's bad unit price is reported as `line N: unitPrice ...`.
+- The README says how amounts are read, that the PDF's standard fonts print only the WinAnsi character set (any other
+  character prints as `?`, while the HTML and text keep it), shows the PDF under Why, and links the six systems that
+  share the Corvane example. The supported line is now 0.2.x.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
@@ -32,4 +50,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   computed in `BigInt`; the PDF prints page numbers and maps typographic punctuation; a draft can be built and shown
   before it has a number. The version starts again at 0.1.0.
 
+[0.2.0]: https://github.com/ligatrix-com/ligatrix-invoicing/releases/tag/v0.2.0
 [0.1.0]: https://github.com/ligatrix-com/ligatrix-invoicing/releases/tag/v0.1.0
