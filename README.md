@@ -233,4 +233,4 @@ every later one. The latest 0.2.x release is supported; report security problems
 [MIT](LICENSE), Copyright (c) 2026 Ligatrix LLC.
 
 ---
-Built and maintained by the [Ligatrix](https://ligatrix.com) team. We build systems like this for companies: [book a call](https://ligatrix.com/contact/sales).
+Built and maintained by the [Ligatrix](https://ligatrix.com) team. We build systems like this for companies: [book a call](https://ligatrix.com/contact).
